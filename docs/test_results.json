@@ -1,0 +1,80 @@
+{
+  "generatedAt": "2026-12-03T10:58:31.371Z",
+  "storageProvider": "SIMULATED_LOCAL_S3",
+  "totalTests": 8,
+  "passedTests": 8,
+  "results": [
+    {
+      "testId": "T1",
+      "scenario": "Normal Query (BRCA1 Pathogenic)",
+      "category": "Normal",
+      "expectedOutcome": "HTTP 200 | SUCCESS | matchedCount > 0",
+      "actualOutcome": "HTTP 200 | SUCCESS | matched=6/300",
+      "executionTimeMs": 144.2,
+      "passed": true
+    },
+    {
+      "testId": "T2",
+      "scenario": "Expression Query (gene=TP53 AND af<=0.10)",
+      "category": "Normal",
+      "expectedOutcome": "HTTP 200 | SUCCESS | all rows TP53 & AF<=0.10",
+      "actualOutcome": "HTTP 200 | SUCCESS | matched=17/300",
+      "executionTimeMs": 1.17,
+      "passed": true
+    },
+    {
+      "testId": "T3",
+      "scenario": "Valid Query, No Matching Records (BRCA1 on chr1)",
+      "category": "Required Boundary",
+      "expectedOutcome": "HTTP 200 | NO_MATCHES | matched=0, scanned=300",
+      "actualOutcome": "HTTP 200 | NO_MATCHES | matched=0/300",
+      "executionTimeMs": 0.59,
+      "passed": true
+    },
+    {
+      "testId": "T4",
+      "scenario": "Invalid Query (chr99 + malformed syntax)",
+      "category": "Required Failure/Validation",
+      "expectedOutcome": "HTTP 400 | INVALID_QUERY_ERROR | scanned=0",
+      "actualOutcome": "HTTP 400 | INVALID_QUERY_ERROR | Invalid chromosome 'chr99'. Must be chr1 through chr22, chrX, or chrY.",
+      "executionTimeMs": 0.09,
+      "passed": true
+    },
+    {
+      "testId": "T5",
+      "scenario": "Invalid Range Query (min_af=0.8 > max_af=0.2)",
+      "category": "Validation",
+      "expectedOutcome": "HTTP 400 | INVALID_QUERY_ERROR",
+      "actualOutcome": "HTTP 400 | INVALID_QUERY_ERROR | min_af (0.8) cannot be greater than max_af (0.2).",
+      "executionTimeMs": 0.03,
+      "passed": true
+    },
+    {
+      "testId": "T6",
+      "scenario": "S3 Failure (Missing CSV Object Key)",
+      "category": "Cloud Failure",
+      "expectedOutcome": "HTTP 404 | S3_NO_SUCH_KEY",
+      "actualOutcome": "HTTP 404 | S3_NO_SUCH_KEY | S3 NoSuchKey: Dataset 'missing_dataset_404.csv' was not found in bucket 'genomic-datasets-synthetic'.",
+      "executionTimeMs": 0.18,
+      "passed": true
+    },
+    {
+      "testId": "T7",
+      "scenario": "Simulated S3 Outage Fault Injection",
+      "category": "Cloud Failure",
+      "expectedOutcome": "HTTP 503 | S3_SERVICE_UNAVAILABLE",
+      "actualOutcome": "HTTP 503 | S3_SERVICE_UNAVAILABLE | Simulated S3 Service Unavailable (503): S3 endpoint connection refused by fault-injection control.",
+      "executionTimeMs": 0.19,
+      "passed": true
+    },
+    {
+      "testId": "T8",
+      "scenario": "Generate 120-Row KRAS CSV -> S3 PutObject -> Query",
+      "category": "End-to-End S3 + Lambda",
+      "expectedOutcome": "HTTP 201 upload -> HTTP 200 matched=120/120",
+      "actualOutcome": "HTTP 201 upload -> HTTP 200 matched=120/120",
+      "executionTimeMs": 0.44,
+      "passed": true
+    }
+  ]
+}

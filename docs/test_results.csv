@@ -1,0 +1,9 @@
+testId,scenario,category,expectedOutcome,actualOutcome,executionTimeMs,passed
+T1,Normal Query (BRCA1 Pathogenic),Normal,HTTP 200 | SUCCESS | matchedCount > 0,HTTP 200 | SUCCESS | matched=6/300,144.2,true
+T2,Expression Query (gene=TP53 AND af<=0.10),Normal,HTTP 200 | SUCCESS | all rows TP53 & AF<=0.10,HTTP 200 | SUCCESS | matched=17/300,1.17,true
+T3,"Valid Query, No Matching Records (BRCA1 on chr1)",Required Boundary,"HTTP 200 | NO_MATCHES | matched=0, scanned=300",HTTP 200 | NO_MATCHES | matched=0/300,0.59,true
+T4,Invalid Query (chr99 + malformed syntax),Required Failure/Validation,HTTP 400 | INVALID_QUERY_ERROR | scanned=0,"HTTP 400 | INVALID_QUERY_ERROR | Invalid chromosome 'chr99'. Must be chr1 through chr22, chrX, or chrY.",0.09,true
+T5,Invalid Range Query (min_af=0.8 > max_af=0.2),Validation,HTTP 400 | INVALID_QUERY_ERROR,HTTP 400 | INVALID_QUERY_ERROR | min_af (0.8) cannot be greater than max_af (0.2).,0.03,true
+T6,S3 Failure (Missing CSV Object Key),Cloud Failure,HTTP 404 | S3_NO_SUCH_KEY,HTTP 404 | S3_NO_SUCH_KEY | S3 NoSuchKey: Dataset 'missing_dataset_404.csv' was not found in bucket 'genomic-datasets-synthetic'.,0.18,true
+T7,Simulated S3 Outage Fault Injection,Cloud Failure,HTTP 503 | S3_SERVICE_UNAVAILABLE,HTTP 503 | S3_SERVICE_UNAVAILABLE | Simulated S3 Service Unavailable (503): S3 endpoint connection refused by fault-injection control.,0.19,true
+T8,Generate 120-Row KRAS CSV -> S3 PutObject -> Query,End-to-End S3 + Lambda,HTTP 201 upload -> HTTP 200 matched=120/120,HTTP 201 upload -> HTTP 200 matched=120/120,0.44,true
